@@ -18,7 +18,7 @@ function toSnapshot(match: LiveMatchView | null, fetchedAt: number, dataAt: numb
 
 /**
  * Souls lead and fallen objectives, built from the page's polls and kept in this
- * tab only (a reload starts over). The page polls every 30 s, but the data
+ * tab only (a reload starts over). The page polls every 60 s, but the data
  * source refreshes the live list only about every 2 minutes, so a new point
  * appears every 2–4 minutes. Points are timed by when the data was produced.
  * Event times are approximate: an objective is placed midway between the two

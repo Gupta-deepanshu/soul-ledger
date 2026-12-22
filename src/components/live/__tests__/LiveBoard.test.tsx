@@ -96,7 +96,7 @@ describe("LiveBoard", () => {
 
   it("says when there are no live matches", () => {
     renderBoard(board([]));
-    expect(screen.getByText("No live matches right now. This list refreshes every 30 seconds.")).toBeInTheDocument();
+    expect(screen.getByText("No live matches right now. This list refreshes every minute.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /show all matches/i })).not.toBeInTheDocument();
   });
 

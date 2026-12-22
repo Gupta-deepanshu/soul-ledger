@@ -8,7 +8,7 @@ import { settle } from "@/lib/deadlock/settle";
 
 export const metadata: Metadata = {
   title: "Live",
-  description: "Deadlock matches in progress: souls, leads, lineups and objectives, refreshed every 30 seconds.",
+  description: "Deadlock matches in progress: souls, leads, lineups and objectives, refreshed every minute.",
 };
 
 export default function LivePage() {
@@ -19,7 +19,7 @@ export default function LivePage() {
   );
 }
 
-/** First paint comes from the server; the board then polls /api/live every 30 s. */
+/** First paint comes from the server; the board then polls /api/live every 60 s. */
 async function LiveContent() {
   await connection();
   const result = await settle(getLiveBoard());

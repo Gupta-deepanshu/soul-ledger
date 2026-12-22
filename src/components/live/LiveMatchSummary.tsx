@@ -57,7 +57,7 @@ function FinishedBanner({ matchId }: { matchId: number }) {
 
 /**
  * /matches/[id] while the match is still being played: souls, lead, lineups with
- * players, the draft matchup, objectives and a live log, refreshed every 30 s.
+ * players, the draft matchup, objectives and a live log, refreshed every 60 s.
  * When the match drops out of the live list, the last update stays on screen
  * under a "Match finished" banner.
  */

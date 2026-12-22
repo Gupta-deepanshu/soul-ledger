@@ -1,4 +1,4 @@
-// The in-progress match page's live log: built in the browser from the 30 s
+// The in-progress match page's live log: built in the browser from the 60 s
 // polls while the page is open (nothing is stored). Pure functions, so the
 // poll-diffing can be checked on its own.
 
@@ -46,7 +46,7 @@ export function startLog(snap: LogSnapshot | null): LiveLog {
 }
 
 /**
- * Adds one poll. We poll every 30 s but the API refreshes the live list only
+ * Adds one poll. We poll every 60 s but the API refreshes the live list only
  * about every 2 minutes, so most polls repeat the previous snapshot (same souls
  * and objectives); those are skipped. Points are placed at the time the data
  * was produced, not when we polled, so stale responses don't shift the chart.

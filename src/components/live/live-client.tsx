@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
@@ -9,7 +9,14 @@ import { TEAMS } from "@/lib/deadlock/teams";
 import type { ApiFailure } from "@/lib/deadlock/client";
 import { leadOf, type LiveMatchView } from "@/lib/deadlock/live-view";
 
-export const POLL_MS = 30_000;
+/**
+ * 60 s: the API refreshes the live list only about every 2 minutes, so polling
+ * faster mostly fetches the same snapshot again (and each poll can run a
+ * serverless function).
+ */
+export const POLL_MS = 60_000;
+/** No pointer, key, scroll or touch input for this long pauses polling. */
+export const IDLE_MS = 5 * 60_000;
 
 // ---- Polling ------------------------------------------------------------------
 
@@ -35,15 +42,57 @@ async function fetchJson<T>(url: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-/** Polls one of our /api/live URLs every 30 s (paused while the tab is hidden). */
+const ACTIVITY_EVENTS = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart", "wheel"] as const;
+
+/** True after `ms` without user input. Listeners are passive and throttled to one re-arm per second. */
+function useIdle(ms: number) {
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    let last = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const arm = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => setIdle(true), ms);
+    };
+    const onActivity = () => {
+      const now = Date.now();
+      if (now - last < 1000) return;
+      last = now;
+      setIdle(false);
+      arm();
+    };
+    arm();
+    for (const e of ACTIVITY_EVENTS) window.addEventListener(e, onActivity, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      for (const e of ACTIVITY_EVENTS) window.removeEventListener(e, onActivity);
+    };
+  }, [ms]);
+  return idle;
+}
+
+/**
+ * Polls one of our /api/live URLs every 60 s. Paused while the tab is hidden
+ * (SWR default) and after 5 minutes without input; activity resumes it with an
+ * immediate refresh. Components polling the same URL share one request (SWR dedupe).
+ */
 export function useLivePoll<T>(url: string, initial: T | null) {
-  return useSWR<T, LiveFetchError>(url, fetchJson<T>, {
+  const idle = useIdle(IDLE_MS);
+  const swr = useSWR<T, LiveFetchError>(url, fetchJson<T>, {
     fallbackData: initial ?? undefined,
     revalidateOnMount: initial == null,
-    refreshInterval: POLL_MS,
+    refreshInterval: idle ? 0 : POLL_MS,
     dedupingInterval: 10_000,
     keepPreviousData: true,
   });
+  const { mutate } = swr;
+  const wasIdle = useRef(false);
+  useEffect(() => {
+    // Back from idle: the data is probably stale, so refresh now rather than in 60 s.
+    if (wasIdle.current && !idle) void mutate();
+    wasIdle.current = idle;
+  }, [idle, mutate]);
+  return swr;
 }
 
 // ---- Clock ----------------------------------------------------------------------
