@@ -58,7 +58,7 @@ export function LiveBoard({ initial, sample }: { initial: LiveBoardData | null; 
         <HeroBackground desktopOnly className="absolute top-0 h-full md:-right-[60px] md:w-[460px] xl:-right-10 xl:w-[640px]" />
         <div className="relative flex max-w-[720px] flex-col gap-3.5 xl:gap-4">
           <p className="hidden font-mono text-[11px] uppercase tracking-[0.12em] text-fg-2 md:block xl:text-xs">
-            Refreshed every 30 seconds · top 200 from the in-game watch tab
+            Refreshed every minute · top 200 from the in-game watch tab
           </p>
           <div className="flex items-baseline justify-between gap-3 md:hidden">
             <InkTitle
@@ -135,7 +135,7 @@ export function LiveBoard({ initial, sample }: { initial: LiveBoardData | null; 
         <div className="mt-3.5 flex flex-col items-start gap-3 border border-line bg-surface p-4 md:mt-5 md:p-[22px] xl:mt-8">
           <p className="text-sm text-fg-2">
             {data.matches.length === 0
-              ? "No live matches right now. This list refreshes every 30 seconds."
+              ? "No live matches right now. This list refreshes every minute."
               : "No live matches at this rank in this region right now."}
           </p>
           {data.matches.length > 0 && (
